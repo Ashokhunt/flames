@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLAMES Emoji Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,800;1,600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* Colorful animated gradient */
+            background: linear-gradient(-45deg, #ff9a9e, #fecfef, #a1c4fd, #c2e9fb, #ffb199, #ff0844);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            overflow: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glassmorphism card effect */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+
+        /* Custom inputs to fit the colorful theme */
+        .glass-input {
+            background: rgba(255, 255, 255, 0.5);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .glass-input:focus {
+            outline: none;
+            border-color: #ff0844;
+            background: rgba(255, 255, 255, 0.8);
+            box-shadow: 0 0 15px rgba(255, 8, 68, 0.4);
+        }
+
+        /* Heartbeat animation for the button */
+        .btn-animate {
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-animate:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .btn-animate:active {
+            transform: scale(0.95);
+        }
+
+        /* Result GIF animation */
+        .gif-pop {
+            animation: popIn 0.6s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+            opacity: 0;
+            transform: scale(0);
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0) rotate(-20deg); }
+            50% { opacity: 1; transform: scale(1.2) rotate(10deg); }
+            100% { opacity: 1; transform: scale(1) rotate(0deg); }
+        }
+
+        /* Floating decorative elements */
+        .floating-shape {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+            100% { transform: translateY(0) rotate(360deg); }
+        }
+
+        .font-elegant {
+            font-family: 'Playfair Display', serif;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="floating-shape" style="width: 150px; height: 150px; top: 10%; left: 15%; animation-delay: 0s;"></div>
+    <div class="floating-shape" style="width: 80px; height: 80px; top: 70%; left: 10%; animation-delay: 1s;"></div>
+    <div class="floating-shape" style="width: 200px; height: 200px; top: 20%; right: 10%; animation-delay: 2s; border-radius: 30%;"></div>
+    <div class="floating-shape" style="width: 120px; height: 120px; bottom: 15%; right: 20%; animation-delay: 0.5s;"></div>
+
+    <main class="w-full max-w-md mx-4 p-8 rounded-3xl glass-card flex flex-col items-center relative z-10 text-gray-800 border-t border-l border-white/60 shadow-[0_8px_32px_0_rgba(100,20,50,0.2)]">
+        
+        <h1 class="font-elegant text-5xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-rose-500 via-pink-500 to-purple-600 mb-2 text-center tracking-widest drop-shadow-sm">
+            F L A M E S
+        </h1>
+        <p class="text-xs text-gray-600 font-medium mb-8 tracking-[0.3em] uppercase opacity-80">The Oracle of Bonds</p>
+
+        <!-- Error Message Box -->
+        <div id="errorBox" class="hidden w-full bg-red-100 border border-red-400 text-red-700 px-4 py-2 rounded-xl mb-4 text-sm font-semibold text-center shadow-sm">
+            <!-- Error text goes here -->
+        </div>
+
+        <!-- Input Area -->
+        <div id="inputSection" class="w-full flex flex-col gap-4">
+            <div class="w-full">
+                <input type="text" id="name1" placeholder="Your Name 🧑" autocomplete="off"
+                    class="w-full px-5 py-3 rounded-xl glass-input text-lg font-medium text-gray-700 placeholder-gray-500">
+            </div>
+            
+            <div class="flex justify-center -my-2 z-10">
+                <div class="bg-white p-2 rounded-full shadow-md text-pink-500">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 115.5 5.5L12 21l-5.5-5.5a4 4 0 115.5-5.5z" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="w-full">
+                <input type="text" id="name2" placeholder="Their Name 👱‍♀️" autocomplete="off"
+                    class="w-full px-5 py-3 rounded-xl glass-input text-lg font-medium text-gray-700 placeholder-gray-500">
+            </div>
+
+            <button id="calculateBtn" onclick="processFlames()" 
+                class="mt-4 w-full bg-gradient-to-r from-rose-400 to-purple-500 text-white font-elegant font-bold tracking-wide text-lg py-3 rounded-xl shadow-lg btn-animate hover:from-rose-500 hover:to-purple-600 focus:outline-none">
+                Reveal Connection ✨
+            </button>
+        </div>
+
+        <!-- Result Area (Hidden initially) -->
+        <div id="resultSection" class="hidden w-full flex-col items-center justify-center py-4">
+            <h2 class="font-elegant text-2xl text-gray-700 mb-2 italic text-center">Your destined bond...</h2>
+            
+            <!-- The GIF container -->
+            <div id="gifResult" class="my-6 flex justify-center">
+                <!-- GIF will be injected here -->
+            </div>
+
+            <div id="readingContainer" class="hidden w-full bg-white/50 backdrop-blur-md p-6 rounded-2xl border border-white/60 text-gray-800 text-center shadow-sm min-h-[100px] flex items-center justify-center mb-6">
+                <span id="readingText" class="hidden leading-relaxed font-elegant text-lg italic text-gray-800"></span>
+                <span id="loadingIndicator" class="hidden flex items-center gap-2 text-amber-700 animate-pulse font-medium">
+                    <svg class="animate-spin h-5 w-5 text-amber-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Consulting the ancient scrolls... ✨
+                </span>
+            </div>
+
+            <button onclick="resetCalculator()" 
+                class="mt-2 px-8 py-2 bg-white/40 text-gray-700 font-medium rounded-full hover:bg-white/80 transition-colors shadow-sm backdrop-blur-sm border border-white/50 text-sm tracking-wide">
+                Try Another 🔄
+            </button>
+        </div>
+    </main>
+
+    <script>
+        // DOM Elements
+        const name1Input = document.getElementById('name1');
+        const name2Input = document.getElementById('name2');
+        const inputSection = document.getElementById('inputSection');
+        const resultSection = document.getElementById('resultSection');
+        const gifResult = document.getElementById('gifResult');
+        const errorBox = document.getElementById('errorBox');
+
+        // Mapping FLAMES letters to the uploaded GIFs
+        const gifMap = {
+            'F': 'friend_5.jpg',
+            'L': 'love_5.jpg',
+            'A': 'affection_5.jpg',
+            'M': 'marriage_5.jpg',
+            'E': 'enemy_5.jpg',
+            'S': 'siblings_5.jpg'
+        };
+
+        // Fallback Emojis just in case an image fails to load
+        const fallbackEmojiMap = {
+            'F': '🫂', 'L': '💖', 'A': '🥰', 
+            'M': '💍', 'E': '⚔️', 'S': '🤪'
+        };
+
+        // Word mapping for the LLM prompt context
+        const wordMap = {
+            'F': 'Friends', 'L': 'Lovers', 'A': 'Affection', 
+            'M': 'Marriage', 'E': 'Enemies', 'S': 'Siblings'
+        };
+
+        // State variables to hold context for the AI
+        let currentName1 = "";
+        let currentName2 = "";
+        let currentResultWord = "";
+
+        function showError(msg) {
+            errorBox.innerText = msg;
+            errorBox.classList.remove('hidden');
+            setTimeout(() => {
+                errorBox.classList.add('hidden');
+            }, 3000);
+        }
+
+        function calculateFlamesCount(str1, str2) {
+            // Convert strings to arrays of characters
+            let arr1 = str1.split('');
+            let arr2 = str2.split('');
+
+            // Remove common characters
+            for (let i = 0; i < arr1.length; i++) {
+                let matchIndex = arr2.indexOf(arr1[i]);
+                if (matchIndex !== -1) {
+                    // Match found, remove from both arrays
+                    arr1.splice(i, 1);
+                    arr2.splice(matchIndex, 1);
+                    i--; // Adjust index since array length decreased
+                }
+            }
+
+            // The FLAMES count is the sum of remaining characters
+            return arr1.length + arr2.length;
+        }
+
+        function getFlamesResult(count) {
+            if (count === 0) return 'F'; // Edge case if names are identical
+
+            let flamesList = ['F', 'L', 'A', 'M', 'E', 'S'];
+            let index = 0;
+
+            // Eliminate letters until only 1 remains
+            while (flamesList.length > 1) {
+                // Determine which index to cross out
+                // Formula: (current_index + count - 1) % current_length
+                index = (index + count - 1) % flamesList.length;
+                flamesList.splice(index, 1);
+            }
+
+            return flamesList[0];
+        }
+
+        // Trigger on Enter key
+        name1Input.addEventListener('keypress', function(e) { if (e.key === 'Enter') name2Input.focus(); });
+        name2Input.addEventListener('keypress', function(e) { if (e.key === 'Enter') processFlames(); });
+
+        function processFlames() {
+            // Store original names before sanitizing for the AI reading
+            currentName1 = name1Input.value.trim() || "Person 1";
+            currentName2 = name2Input.value.trim() || "Person 2";
+
+            // Sanitize inputs: remove spaces and special chars, convert to lowercase
+            const n1 = name1Input.value.replace(/[^a-zA-Z]/g, '').toLowerCase();
+            const n2 = name2Input.value.replace(/[^a-zA-Z]/g, '').toLowerCase();
+
+            if (!n1 || !n2) {
+                showError("Please enter valid names! (Letters only)");
+                return;
+            }
+
+            // Calculate FLAMES logic
+            const count = calculateFlamesCount(n1, n2);
+            const resultLetter = getFlamesResult(count);
+            const gifUrl = gifMap[resultLetter];
+            const fallbackEmoji = fallbackEmojiMap[resultLetter];
+            
+            // Store the result word for the AI
+            currentResultWord = wordMap[resultLetter];
+
+            // Reset AI Reading UI
+            document.getElementById('readingContainer').classList.add('hidden');
+            document.getElementById('readingText').innerHTML = '';
+
+            // Transition UI
+            inputSection.style.display = 'none';
+            resultSection.style.display = 'flex';
+            
+            // Inject GIF with an 'onerror' fallback to show a styled Emoji if the image link fails
+            gifResult.innerHTML = `<img src="${gifUrl}" alt="${currentResultWord}" onerror="this.outerHTML='<div class=\\'w-56 h-56 flex items-center justify-center text-7xl bg-white/50 rounded-2xl shadow-xl border-4 border-white/60\\'>${fallbackEmoji}</div>'" class="w-56 h-56 object-cover rounded-2xl shadow-xl border-4 border-white/60">`;
+            
+            // Force browser reflow to restart animation if played previously
+            gifResult.classList.remove('gif-pop');
+            void gifResult.offsetWidth; 
+            gifResult.classList.add('gif-pop');
+
+            // Automatically generate the reading
+            generateReading();
+        }
+
+        async function generateReading() {
+            const container = document.getElementById('readingContainer');
+            const textSpan = document.getElementById('readingText');
+            const loader = document.getElementById('loadingIndicator');
+
+            // Update UI for loading state
+            container.classList.remove('hidden');
+            textSpan.classList.add('hidden');
+            loader.classList.remove('hidden');
+            loader.style.display = 'flex';
+
+            // Construct the prompt for the LLM
+            const prompt = `Act as a hilarious, slightly sarcastic fortune teller. Write a very short, funny, and punchy 1-sentence proverb about the relationship between ${currentName1} and ${currentName2}. Their relationship destiny is "${currentResultWord}". Make it witty, comical, and poke fun at their destiny. Keep it strictly under 20 words!`;
+
+            try {
+                // The API key is left empty; the canvas environment will inject it automatically
+                const apiKey = ""; 
+                const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+                
+                const payload = {
+                    contents: [{ parts: [{ text: prompt }] }]
+                };
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                
+                if (result.candidates && result.candidates[0].content.parts[0].text) {
+                    // Success! Display the reading
+                    textSpan.innerHTML = result.candidates[0].content.parts[0].text.replace(/\n/g, '<br>');
+                } else {
+                    // Fallback if structure is unexpected
+                    textSpan.innerText = "The stars are a bit cloudy right now. Can't read your fortune!";
+                }
+            } catch (e) {
+                // Error handling
+                textSpan.innerText = "The cosmic connection was lost. Please try again later!";
+                console.error("Gemini API Error:", e);
+            } finally {
+                // Restore UI to show text
+                loader.style.display = 'none';
+                loader.classList.add('hidden');
+                textSpan.classList.remove('hidden');
+            }
+        }
+
+        function resetCalculator() {
+            // Clear inputs
+            name1Input.value = '';
+            name2Input.value = '';
+            
+            // Swap sections
+            resultSection.style.display = 'none';
+            inputSection.style.display = 'flex';
+            
+            // Focus first input
+            name1Input.focus();
+        }
+    </script>
+</body>
+</html>
